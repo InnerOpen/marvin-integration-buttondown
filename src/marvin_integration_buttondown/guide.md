@@ -99,7 +99,7 @@ It arrives as a draft and is never published for you; an update from the integra
 - `webhook_url` (this workspace's `buttondown` incoming webhook URL) and `signing_key` (`{{BUTTONDOWN_SIGNING_KEY}}`)
   are required; optional `label` and `remove_legacy_url` (an old Marvin hook URL to retire).
 - Creates or updates the one Buttondown webhook that sends `subscriber.confirmed`, `subscriber.unsubscribed` and
-  `email.sent` to Marvin (run it again after upgrading to 0.9 so Buttondown starts sending `email.sent`). Webhooks pointing elsewhere are left alone. Output: `webhook_id`, `result` (`created`, `updated`, `replaced`
+  `email.sent` to Marvin (run it again after upgrading to 0.9 so Buttondown starts sending `email.sent`). Webhooks pointing elsewhere are left alone. Output: `webhook_id`, `result` (`created`, `updated`
   or `unchanged`), `removed`, `legacy_removed`. It is meant to be run by an admin; it is not retried.
 
 ## In workflows

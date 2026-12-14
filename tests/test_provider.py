@@ -640,19 +640,6 @@ def test_connect_webhooks_labels_the_description():
     assert http.posted("/webhooks")["json"]["description"] == f"{DESCRIPTION} (Mash & Burn)"
 
 
-class _NoPatchHttp(_Http):
-    patch = None  # a Marvin whose http helper predates PATCH
-
-
-def test_connect_webhooks_without_patch_replaces_the_webhook_new_one_first():
-    stale = {"id": "wh_ours", "url": HOOK, "status": "disabled", "event_types": EVENTS}
-    http = _NoPatchHttp([_webhooks(stale), ("POST", "/v1/webhooks", 201, {"id": "wh_new", **DESIRED}), ("DELETE", "/v1/webhooks/wh_ours", 204, {})])
-    out = _connect(http)
-
-    assert out["result"] == "replaced" and out["webhook_id"] == "wh_new"
-    assert _writes(http) == [("POST", "/webhooks"), ("DELETE", "/webhooks/wh_ours")]
-
-
 def test_connect_webhooks_removes_duplicates_on_our_own_url():
     http = _Http([_webhooks({"id": "wh_a", **DESIRED}, {"id": "wh_b", **DESIRED}), ("DELETE", "/v1/webhooks/wh_b", 204, {})])
     out = _connect(http)

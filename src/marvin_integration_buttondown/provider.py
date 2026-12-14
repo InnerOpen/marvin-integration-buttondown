@@ -402,7 +402,7 @@ class ButtondownProvider(IntegrationProvider):
                 "type": "object",
                 "properties": {
                     "webhook_id": _STR,
-                    "result": {"type": "string", "enum": ["created", "updated", "replaced", "unchanged"]},
+                    "result": {"type": "string", "enum": ["created", "updated", "unchanged"]},
                     "created": _BOOL,
                     "event_types": {"type": "array", "items": _STR},
                     "removed": {"type": "array", "items": _STR},
@@ -712,13 +712,8 @@ class ButtondownProvider(IntegrationProvider):
         webhook_id = str(existing.get("id") or "")
         if self._webhook_matches(existing, desired):
             return {"webhook_id": webhook_id, "result": "unchanged"}
-        if callable(getattr(ctx.http, "patch", None)):
-            self._send_webhook(ctx, "patch", f"/webhooks/{quote(webhook_id, safe='')}", desired, "update webhook")
-            return {"webhook_id": webhook_id, "result": "updated"}
-        # Buttondown updates only by PATCH, which this Marvin's http helper lacks: replace it, new one first so no event is missed.
-        created = self._send_webhook(ctx, "post", "/webhooks", desired, "create webhook")
-        self._delete_webhook(ctx, webhook_id)
-        return {"webhook_id": created.get("id") or "", "result": "replaced"}
+        self._send_webhook(ctx, "patch", f"/webhooks/{quote(webhook_id, safe='')}", desired, "update webhook")
+        return {"webhook_id": webhook_id, "result": "updated"}
 
     def _connect_webhooks(self, args: dict, ctx: IntegrationContext) -> dict:
         url = self._hook_url(args.get("webhook_url"), "webhook_url")

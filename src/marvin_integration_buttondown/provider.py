@@ -27,8 +27,6 @@ Buttondown quirks this hides:
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from typing import ClassVar
 from urllib.parse import quote
 
@@ -46,6 +44,7 @@ from marvin_integration_sdk import (
     Retry,
     register_provider,
 )
+from marvin_integration_sdk.http import retry_after
 
 from .content import CONTENT
 from .links import absolutize_links, absolutize_url, has_relative_links, is_relative, normalise_base_url
@@ -150,24 +149,6 @@ class ButtondownError(IntegrationError):
         super().__init__(message, code=code, retry_after=retry_after)
 
 
-def _retry_after(resp: Response) -> float | None:
-    """Seconds from a ``Retry-After`` header — delta-seconds or an HTTP date — or None."""
-    value = next((str(v).strip() for k, v in (resp.headers or {}).items() if k.lower() == "retry-after"), "")
-    if not value:
-        return None
-    try:
-        return max(0.0, float(value))
-    except ValueError:
-        pass
-    try:
-        when = parsedate_to_datetime(value)
-    except (TypeError, ValueError):
-        return None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=UTC)
-    return max(0.0, (when - datetime.now(UTC)).total_seconds())
-
-
 def _status_code(status: int) -> str:
     if status in (401, 403):
         return CODE_AUTH
@@ -184,7 +165,7 @@ def _fail(resp: Response, what: str) -> ButtondownError:
     return ButtondownError(
         f"Buttondown {what} failed: HTTP {resp.status_code}{f' {code}' if code else ''}: {detail}",
         status,
-        retry_after=_retry_after(resp) if status == CODE_RATE_LIMITED else None,
+        retry_after=retry_after(resp) if status == CODE_RATE_LIMITED else None,
     )
 
 

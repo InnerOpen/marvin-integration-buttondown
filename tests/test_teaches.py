@@ -14,6 +14,9 @@ class TestButtondownContract(IntegrationContract):
     def provider(self):
         return ButtondownProvider()
 
+    def test_declares_its_logo(self, provider):
+        assert provider.logo == "logo.svg"
+
 
 def test_the_guide_ships_with_the_package():
     guide = load_guide(ButtondownProvider)

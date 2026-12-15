@@ -3,4 +3,4 @@
 from .provider import ButtondownProvider
 
 __all__ = ["ButtondownProvider"]
-__version__ = "0.10.1"
+__version__ = "0.11.0"

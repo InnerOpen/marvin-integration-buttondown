@@ -276,7 +276,7 @@ def test_version_is_0_10_1_everywhere():
     import marvin_integration_buttondown
 
     pyproject = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
-    assert marvin_integration_buttondown.__version__ == pyproject["project"]["version"] == "0.10.1"
+    assert marvin_integration_buttondown.__version__ == pyproject["project"]["version"] == "0.11.0"
 
 
 # --- the email-sent workflow, and the hard rule about the issue workflow --------------------------------------------
